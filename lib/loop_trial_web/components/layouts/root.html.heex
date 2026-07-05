@@ -12,25 +12,47 @@
     </script>
     <script>
       (() => {
+        const validThemes = new Set(["system", "light", "dark"]);
+
         const setTheme = (theme) => {
-          if (theme === "system") {
+          const normalizedTheme = validThemes.has(theme) ? theme : "system";
+
+          if (normalizedTheme === "system") {
             localStorage.removeItem("phx:theme");
-            document.documentElement.removeAttribute("data-theme");
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.setAttribute("data-theme", prefersDark ? "dark" : "light");
           } else {
-            localStorage.setItem("phx:theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
+            localStorage.setItem("phx:theme", normalizedTheme);
+            document.documentElement.setAttribute("data-theme", normalizedTheme);
           }
         };
-        if (!document.documentElement.hasAttribute("data-theme")) {
-          setTheme(localStorage.getItem("phx:theme") || "system");
-        }
-        window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        
-        window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
+
+        setTheme(localStorage.getItem("phx:theme") || "system");
+
+        window
+          .matchMedia("(prefers-color-scheme: dark)")
+          .addEventListener("change", () => {
+            if (!localStorage.getItem("phx:theme")) {
+              setTheme("system");
+            }
+          });
+
+        window.addEventListener("storage", (e) => {
+          if (e.key === "phx:theme") {
+            setTheme(e.newValue || "system");
+          }
+        });
+
+        window.addEventListener("phx:set-theme", (e) => {
+          const target =
+            e.target instanceof Element ? e.target.closest("[data-phx-theme]") : null;
+
+          setTheme(target?.dataset.phxTheme || "system");
+        });
       })();
     </script>
   </head>
-  <body>
+  <body class="bg-slate-100 text-slate-900 transition-colors duration-200 dark:bg-slate-950 dark:text-slate-100">
     {@inner_content}
   </body>
 </html>

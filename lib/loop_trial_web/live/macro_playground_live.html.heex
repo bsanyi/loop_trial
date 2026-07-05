@@ -1,0 +1,187 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <section class="relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/60 p-6 shadow-sm ring-1 ring-white backdrop-blur sm:p-8 dark:border-slate-700 dark:bg-slate-900/70 dark:ring-slate-800">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_20%,rgba(56,189,248,0.12),transparent_52%),radial-gradient(circle_at_88%_10%,rgba(244,114,182,0.14),transparent_46%),radial-gradient(circle_at_55%_90%,rgba(34,197,94,0.1),transparent_45%)]">
+    </div>
+
+    <div class="relative space-y-6">
+      <header class="space-y-3">
+        <p class="inline-flex w-fit items-center rounded-full border border-slate-300/70 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-300">
+          Live Macro Explorer
+        </p>
+        <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
+          Loop Macro Playground
+        </h1>
+        <p class="max-w-3xl text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">
+          Type Elixir code with
+          <code class="rounded bg-slate-200 px-1 py-0.5 text-[0.9em] dark:bg-slate-700">
+            loop
+          </code>
+          and inspect the expanded output as formatted Elixir code.
+        </p>
+      </header>
+
+      <div
+        id="macro-playground"
+        phx-hook="MacroPlayground"
+        phx-update="ignore"
+        class="space-y-4"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm transition duration-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/90">
+            <label
+              for="vim-mode-toggle"
+              class="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300"
+            >
+              Editor keymap
+            </label>
+            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-800">
+              <span class="text-sm text-slate-700 dark:text-slate-200">Vim mode</span>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  id="vim-mode-toggle"
+                  data-role="vim-toggle"
+                  type="checkbox"
+                  checked={@vim_enabled}
+                  class="peer sr-only"
+                />
+                <span class="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-cyan-500 dark:bg-slate-600">
+                </span>
+                <span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5 dark:bg-slate-200">
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white/90 p-4 shadow-sm transition duration-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/90">
+            <label
+              for="expansion-strategy"
+              class="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300"
+            >
+              Expansion strategy
+            </label>
+            <select
+              id="expansion-strategy"
+              data-role="strategy-select"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:ring-cyan-800"
+            >
+              <option
+                :for={{label, value} <- @strategies}
+                value={value}
+                selected={value == @selected_strategy}
+              >
+                {label}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="source-code-initial" data-role="source-initial" class="hidden">{@source_code}</textarea>
+        <textarea id="expanded-code-initial" data-role="expanded-initial" class="hidden">{@expanded_code}</textarea>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+          <section
+            id="source-panel"
+            class="editor-panel rounded-2xl border border-slate-300 bg-white shadow-sm transition duration-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/90"
+          >
+            <header class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+              <h2 class="text-sm font-semibold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
+                Source code
+              </h2>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500 dark:text-slate-400">Editable</span>
+                <button
+                  id="copy-source"
+                  type="button"
+                  data-role="copy-source"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-600 transition hover:border-cyan-400 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 data-[copy-state=copied]:border-cyan-300 data-[copy-state=copied]:text-cyan-600 data-[copy-state=failed]:border-rose-300 data-[copy-state=failed]:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+                  aria-label="Copy source code"
+                  title="Copy source code"
+                >
+                  <.icon name="hero-clipboard-document" class="h-4 w-4" />
+                  <span data-role="copy-label">Copy</span>
+                </button>
+              </div>
+            </header>
+            <div id="source-editor" data-role="source-editor" class="editor-host h-[24rem]"></div>
+
+            <div class="space-y-3 border-t border-slate-200 px-4 py-4 dark:border-slate-700">
+              <div class="space-y-2">
+                <h3 class="text-xs font-semibold uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300">
+                  Pattern demos
+                </h3>
+                <div id="example-core-list" class="flex flex-wrap gap-2">
+                  <button
+                    :for={example <- @core_examples}
+                    id={"example-btn-#{example.id}"}
+                    type="button"
+                    phx-click="load_example"
+                    phx-value-id={example.id}
+                    data-role="example-button"
+                    data-example-id={example.id}
+                    aria-pressed="false"
+                    class="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:-translate-y-0.5 hover:border-cyan-500 hover:text-cyan-700 data-[demo-state=active]:border-cyan-500 data-[demo-state=active]:bg-cyan-100 data-[demo-state=active]:text-cyan-900 data-[demo-state=active]:shadow-sm data-[demo-state=active]:ring-2 data-[demo-state=active]:ring-cyan-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-cyan-500 dark:hover:text-cyan-300 dark:data-[demo-state=active]:border-cyan-400 dark:data-[demo-state=active]:bg-cyan-950/60 dark:data-[demo-state=active]:text-cyan-100 dark:data-[demo-state=active]:ring-cyan-700/60"
+                    title={example.matcher}
+                  >
+                    {example.label}
+                  </button>
+                </div>
+              </div>
+
+              <details
+                id="example-more-panel"
+                class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/40"
+              >
+                <summary class="cursor-pointer text-xs font-semibold uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300">
+                  More patterns ({length(@more_examples)})
+                </summary>
+                <div id="example-more-list" class="mt-3 flex flex-wrap gap-2">
+                  <button
+                    :for={example <- @more_examples}
+                    id={"example-btn-#{example.id}"}
+                    type="button"
+                    phx-click="load_example"
+                    phx-value-id={example.id}
+                    data-role="example-button"
+                    data-example-id={example.id}
+                    aria-pressed="false"
+                    class="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:-translate-y-0.5 hover:border-cyan-500 hover:text-cyan-700 data-[demo-state=active]:border-cyan-500 data-[demo-state=active]:bg-cyan-100 data-[demo-state=active]:text-cyan-900 data-[demo-state=active]:shadow-sm data-[demo-state=active]:ring-2 data-[demo-state=active]:ring-cyan-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-cyan-500 dark:hover:text-cyan-300 dark:data-[demo-state=active]:border-cyan-400 dark:data-[demo-state=active]:bg-cyan-950/60 dark:data-[demo-state=active]:text-cyan-100 dark:data-[demo-state=active]:ring-cyan-700/60"
+                    title={example.matcher}
+                  >
+                    {example.label}
+                  </button>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section
+            id="expanded-panel"
+            class="editor-panel rounded-2xl border border-slate-300 bg-white shadow-sm transition duration-200 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/90"
+          >
+            <header class="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+              <h2 class="text-sm font-semibold uppercase tracking-[0.12em] text-slate-700 dark:text-slate-200">
+                Expanded output
+              </h2>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-500 dark:text-slate-400">Read-only</span>
+                <button
+                  id="copy-expanded"
+                  type="button"
+                  data-role="copy-expanded"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/80 px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-slate-600 transition hover:border-cyan-400 hover:text-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/60 data-[copy-state=copied]:border-cyan-300 data-[copy-state=copied]:text-cyan-600 data-[copy-state=failed]:border-rose-300 data-[copy-state=failed]:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-cyan-400 dark:hover:text-cyan-300"
+                  aria-label="Copy expanded output"
+                  title="Copy expanded output"
+                >
+                  <.icon name="hero-clipboard-document" class="h-4 w-4" />
+                  <span data-role="copy-label">Copy</span>
+                </button>
+              </div>
+            </header>
+            <div id="expanded-editor" data-role="expanded-editor" class="editor-host h-[24rem]">
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

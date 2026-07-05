@@ -17,7 +17,7 @@ defmodule LoopTrialWeb.Router do
   scope "/", LoopTrialWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", MacroPlaygroundLive
   end
 
   # Other scopes may use custom stacks.

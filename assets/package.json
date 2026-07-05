@@ -1,0 +1,11 @@
+{
+  "name": "loop_trial_assets",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "codemirror-lang-elixir": "latest",
+    "@codemirror/theme-one-dark": "latest",
+    "@replit/codemirror-vim": "latest",
+    "codemirror": "latest"
+  }
+}

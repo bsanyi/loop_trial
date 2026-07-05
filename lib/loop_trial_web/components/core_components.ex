@@ -55,24 +55,25 @@ defmodule LoopTrialWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed right-3 top-3 z-50 w-[min(24rem,calc(100vw-1.5rem))] sm:right-4 sm:top-4 sm:w-96"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "rounded-xl border p-3 shadow-lg ring-1 backdrop-blur-sm",
+        @kind == :info && "border-cyan-200 bg-cyan-50/95 text-cyan-900 ring-cyan-200/70",
+        @kind == :error && "border-rose-200 bg-rose-50/95 text-rose-900 ring-rose-200/70"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
-        <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
-          <p>{msg}</p>
+        <div class="flex items-start gap-2.5">
+          <.icon :if={@kind == :info} name="hero-information-circle" class="mt-0.5 size-5 shrink-0" />
+          <.icon :if={@kind == :error} name="hero-exclamation-circle" class="mt-0.5 size-5 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p :if={@title} class="font-semibold">{@title}</p>
+            <p>{msg}</p>
+          </div>
+          <button type="button" class="group self-start cursor-pointer" aria-label="close">
+            <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+          </button>
         </div>
-        <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label="close">
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
-        </button>
       </div>
     </div>
     """
